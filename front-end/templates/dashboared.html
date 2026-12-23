@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltVision | Energy Dashboard</title>
+
+    <link rel="stylesheet" href="../css/style.css">
+
+
+
+    <!-- Icons and fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <div>
+                <h2>VoltVision</h2>
+                <span>ENERGY INTELLIGENCE</span>
+            </div>
+        </div>
+
+        <div class="workspace-label">WORKSPACE</div>
+
+        <nav class="navigation">
+            <a href="dashboard.html" class="nav-link active">
+                <i class="fa-solid fa-border-all"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="appliances.html" class="nav-link">
+                <i class="fa-solid fa-plug"></i>
+                <span>Appliances</span>
+            </a>
+
+            <a href="calculator.html" class="nav-link">
+                <i class="fa-solid fa-calculator"></i>
+                <span>Energy Calculator</span>
+            </a>
+
+            <a href="monitoring.html" class="nav-link">
+                <i class="fa-solid fa-tower-broadcast"></i>
+                <span>Live Monitoring</span>
+            </a>
+
+            <a href="analytics.html" class="nav-link">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>Analytics</span>
+            </a>
+
+            <a href="iot-hardware.html" class="nav-link">
+                <i class="fa-solid fa-microchip"></i>
+                <span>IoT Hardware</span>
+            </a>
+
+            <a href="energy-tips.html" class="nav-link">
+                <i class="fa-solid fa-leaf"></i>
+                <span>Energy Tips</span>
+            </a>
+
+            <a href="about.html" class="nav-link">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>About Project</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="system-card">
+                <div class="system-heading">
+                    <span class="status-dot"></span>
+                    System Status
+                </div>
+                <p id="sidebarStatus">Simulation running</p>
+                <small>VoltVision prototype v1.0</small>
+            </div>
+
+            <div class="profile">
+                <div class="profile-avatar">VV</div>
+                <div>
+                    <strong>Energy Manager</strong>
+                    <span>Administrator</span>
+                </div>
+                <i class="fa-solid fa-ellipsis"></i>
+            </div>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+
+            <div class="topbar-left">
+                <button class="menu-button" id="menuButton">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+
+                <div>
+                    <p class="breadcrumb">Workspace / Overview</p>
+                    <h1>Energy Dashboard</h1>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="live-indicator">
+                    <span class="status-dot"></span>
+                    <span id="headerStatus">SIMULATION LIVE</span>
+                </div>
+
+                <button class="icon-button" id="themeButton" title="Change theme">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
+                <div class="date-display">
+                    <i class="fa-regular fa-calendar"></i>
+                    <span id="currentDate">--</span>
+                </div>
+
+            </div>
+        </header>
+
+
+        <!-- WELCOME SECTION -->
+        <section class="welcome-section">
+
+            <div>
+                <p class="eyebrow">ENERGY MANAGEMENT OVERVIEW</p>
+                <h2>Monitor your energy. <span>Control your costs.</span></h2>
+                <p class="welcome-description">
+                    Track electricity consumption, monitor appliance activity
+                    and understand your energy usage in one place.
+                </p>
+            </div>
+
+            <div class="welcome-actions">
+                <button class="button button-outline" id="resetButton">
+                    <i class="fa-solid fa-rotate-left"></i>
+                    Reset
+                </button>
+
+                <button class="button button-primary" id="simulationButton">
+                    <i class="fa-solid fa-pause" id="simulationIcon"></i>
+                    <span id="simulationText">Pause Simulation</span>
+                </button>
+            </div>
+
+        </section>
+
+
+        <!-- KPI CARDS -->
+        <section class="metrics-grid">
+
+            <article class="metric-card">
+                <div class="metric-top">
+                    <div class="metric-icon teal">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <span class="metric-tag">TODAY</span>
+                </div>
+
+                <p class="metric-label">Energy Consumption</p>
+
+                <h2>
+                    <span id="todayEnergy">0.00</span>
+                    <small>kWh</small>
+                </h2>
+
+                <p class="metric-foot">
+                    <i class="fa-solid fa-wave-square"></i>
+                    <span id="liveWatts">0 W</span> current load
+                </p>
+            </article>
+
+
+            <article class="metric-card">
+                <div class="metric-top">
+                    <div class="metric-icon purple">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <span class="metric-tag">TODAY</span>
+                </div>
+
+                <p class="metric-label">Estimated Electricity Cost</p>
+
+                <h2>
+                    <small>Rs.</small>
+                    <span id="todayCost">0.00</span>
+                </h2>
+
+                <p class="metric-foot">
+                    Based on your electricity tariff
+                </p>
+            </article>
+
+
+            <article class="metric-card">
+                <div class="metric-top">
+                    <div class="metric-icon blue">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <span class="metric-tag">30 DAYS</span>
+                </div>
+
+                <p class="metric-label">Monthly Energy Projection</p>
+
+                <h2>
+                    <span id="monthlyEnergy">0.00</span>
+                    <small>kWh</small>
+                </h2>
+
+                <p class="metric-foot">
+                    Calculated from daily usage
+                </p>
+            </article>
+
+
+            <article class="metric-card">
+                <div class="metric-top">
+                    <div class="metric-icon orange">
+                        <i class="fa-solid fa-plug-circle-bolt"></i>
+                    </div>
+                    <span class="metric-tag">LIVE</span>
+                </div>
+
+                <p class="metric-label">Active Appliances</p>
+
+                <h2>
+                    <span id="activeAppliances">0</span>
+                    <small>/ <span id="totalAppliances">0</span></small>
+                </h2>
+
+                <p class="metric-foot">
+                    Appliances currently switched ON
+                </p>
+            </article>
+
+        </section>
+
+
+        <!-- CHARTS SECTION -->
+        <section class="dashboard-grid">
+
+            <!-- MAIN ENERGY CHART -->
+            <article class="panel chart-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Energy Consumption Trend</h3>
+                        <p>Live electricity load over time</p>
+                    </div>
+
+                    <span class="chart-badge">
+                        <span class="status-dot"></span>
+                        Live Data
+                    </span>
+                </div>
+
+                <div class="chart-area">
+                    <canvas id="energyChart"></canvas>
+                </div>
+
+            </article>
+
+
+            <!-- ENERGY DISTRIBUTION -->
+            <article class="panel distribution-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Energy Distribution</h3>
+                        <p>Consumption by appliance</p>
+                    </div>
+                </div>
+
+                <div class="donut-area">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+
+                <div class="distribution-legend" id="distributionLegend"></div>
+
+            </article>
+
+        </section>
+
+
+        <!-- LOWER SECTION -->
+        <section class="bottom-grid">
+
+            <!-- APPLIANCES -->
+            <article class="panel appliance-panel">
+
+                <div class="panel-header">
+                    <div>
+                        <h3>Appliance Overview</h3>
+                        <p>Monitor and control connected appliances</p>
+                    </div>
+
+                    <a href="appliances.html" class="view-link">
+                        View all <i class="fa-solid fa-arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="applianceSearch"
+                           placeholder="Search appliances...">
+                </div>
+
+                <div class="appliance-list" id="applianceList"></div>
+
+            </article>
+
+
+            <!-- RIGHT COLUMN -->
+            <div class="right-column">
+
+                <!-- POWER STATUS -->
+                <article class="panel power-panel">
+
+                    <div class="panel-header">
+                        <div>
+                            <h3>Current Power Load</h3>
+                            <p>Instantaneous system demand</p>
+                        </div>
+                        <i class="fa-solid fa-gauge-high panel-heading-icon"></i>
+                    </div>
+
+                    <div class="power-reading">
+                        <h2 id="powerReading">0</h2>
+                        <span>Watts</span>
+                    </div>
+
+                    <div class="power-progress">
+                        <div id="powerProgress"></div>
+                    </div>
+
+                    <div class="power-footer">
+                        <span>0 W</span>
+                        <span>Maximum 3000 W</span>
+                    </div>
+
+                </article>
+
+
+                <!-- INSIGHT -->
+                <article class="panel insight-panel">
+
+                    <div class="insight-icon">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+
+                    <div>
+                        <span class="insight-label">ENERGY INSIGHT</span>
+                        <h3 id="insightTitle">Monitor your usage</h3>
+                        <p id="insightText">
+                            Your energy insights will appear here.
+                        </p>
+                    </div>
+
+                </article>
+
+            </div>
+
+        </section>
+
+
+        <!-- FOOTER -->
+        <footer class="dashboard-footer">
+            <span>© 2026 VoltVision. Smart Energy Monitoring System.</span>
+            <span>
+                <i class="fa-solid fa-shield-halved"></i>
+                Frontend simulation environment
+            </span>
+        </footer>
+
+    </main>
+
+</div>
+
+<script src="../JS/dashboard.js"></script>
+</body>
+</html>
