@@ -1,0 +1,253 @@
+
+
+.sidebar {
+    width: 252px;
+    height: 100vh;
+    position: fixed;
+    top: 0;
+    left: 0;
+
+    background: #0d1729;
+    border-right: 1px solid #1e2c42;
+
+    padding: 27px 18px;
+
+    display: flex;
+    flex-direction: column;
+
+    z-index: 100;
+    font-family: "DM Sans", sans-serif;
+}
+
+/* Remove default link styling */
+
+.sidebar a {
+    text-decoration: none;
+    font-family: "DM Sans", sans-serif;
+}
+
+/* BRAND LOGO */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    color: #ffffff;
+    font-family: "Manrope", sans-serif;
+    font-size: 21px;
+    font-weight: 800;
+
+    letter-spacing: -0.8px;
+    text-decoration: none;
+}
+
+.brand > span:last-child {
+    color: #48d6c6;
+    margin-left: -9px;
+}
+
+.brand-mark {
+    width: 31px;
+    height: 31px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 10px;
+    background: linear-gradient(135deg, #48d6c6, #438bdb);
+
+    color: #071624;
+    font-size: 22px;
+}
+
+/* NAVIGATION HEADING */
+
+.side-caption {
+    margin: 39px 10px 12px;
+
+    color: #65758f;
+    font-size: 10px;
+    font-weight: 700;
+
+    letter-spacing: 1.6px;
+}
+
+/* NAVIGATION LINKS */
+
+.sidebar nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.sidebar nav a {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+
+    padding: 12px 13px;
+    margin: 0;
+
+    border-radius: 10px;
+
+    color: #98a7bd;
+    font-size: 15px;
+    font-weight: 500;
+
+    transition: all 0.2s ease;
+}
+
+.sidebar nav a span {
+    width: 19px;
+    font-size: 18px;
+    text-align: center;
+    color: #7e91ad;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+    background: linear-gradient(
+        90deg,
+        rgba(72, 214, 198, 0.15),
+        rgba(72, 214, 198, 0.04)
+    );
+
+    color: #eafffc;
+}
+
+.sidebar nav a.active {
+    box-shadow: inset 2px 0 #48d6c6;
+}
+
+.sidebar nav a.active span {
+    color: #48d6c6;
+}
+
+/* USER PROFILE */
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 15px 5px 0;
+
+    border-top: 1px solid #243149;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.avatar,
+.top-avatar {
+    width: 34px;
+    height: 34px;
+
+    border-radius: 50%;
+
+    display: grid;
+    place-items: center;
+
+    background: #25415a;
+    color: #48d6c6;
+
+    font-weight: 700;
+}
+
+.user-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.user-meta b {
+    font-size: 12px;
+    color: #ffffff;
+}
+
+.user-meta small {
+    color: #98a7bd;
+    font-size: 10px;
+}
+
+.logout {
+    margin-left: auto;
+    color: #9aa9bf;
+    font-size: 18px;
+}
+
+/* MAIN CONTENT */
+
+.main-area {
+    margin-left: 252px;
+    min-height: 100vh;
+}
+
+/* MOBILE MENU */
+
+.menu-toggle {
+    display: none;
+}
+
+@media (max-width: 760px) {
+    .sidebar {
+        transform: translateX(-100%);
+        transition: transform 0.25s ease;
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 20px 0 50px #0008;
+    }
+
+    .main-area {
+        margin-left: 0;
+    }
+
+    .menu-toggle {
+        display: block;
+        border: 0;
+        background: none;
+        color: #dce6f4;
+        font-size: 20px;
+    }
+}
+
+/* SIDEBAR VERTICAL SCROLLBAR */
+
+.sidebar {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Navigation scroll area */
+.sidebar nav {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+/* Scrollbar design */
+.sidebar nav::-webkit-scrollbar {
+    width: 5px;
+}
+
+.sidebar nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.sidebar nav::-webkit-scrollbar-thumb {
+    background: #40516b;
+    border-radius: 10px;
+}
+
+.sidebar nav::-webkit-scrollbar-thumb:hover {
+    background: #48d6c6;
+}
+
+/* Keep user profile at the bottom */
+.sidebar-bottom {
+    flex-shrink: 0;
+}

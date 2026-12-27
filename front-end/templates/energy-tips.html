@@ -1,0 +1,276 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    Savings Simulator | VoltVision
+{% endblock %}
+
+{% block crumb %}
+    Savings Simulator
+{% endblock %}
+
+{% block content %}
+
+<!-- Page heading and introduction -->
+<div class="page-heading">
+
+    <div>
+        <div class="eyebrow">ENERGY OPTIMIZATION LAB</div>
+
+        <h1>What if you used less?</h1>
+
+        <p>
+            Explore how reducing appliance usage could change
+            your energy consumption and estimated electricity cost.
+        </p>
+    </div>
+
+</div>
+
+
+<!-- Main section containing simulator and results -->
+<div class="content-grid simulator-layout">
+
+    <!-- Section 1: Usage reduction form -->
+    <section class="panel">
+
+        <div class="panel-head">
+            <div>
+                <h2>Adjust Your Scenario</h2>
+                <p>Apply a usage reduction to all listed appliances.</p>
+            </div>
+        </div>
+
+        <!-- Form sends the selected reduction to the Flask backend -->
+        <form method="post" id="simForm">
+
+            <!-- Displays the selected percentage -->
+            <div class="sim-number">
+                <b id="reductionLabel">{{ reduction|int }}%</b>
+                <span>Less usage time</span>
+            </div>
+
+            <!-- Range slider allows the user to select a percentage -->
+            <input
+                type="range"
+                name="reduction"
+                id="reduction"
+                min="0"
+                max="80"
+                step="5"
+                value="{{ reduction }}"
+                class="big-range"
+            >
+
+            <!-- Labels below the slider -->
+            <div class="range-scale">
+                <span>0%</span>
+                <span>40%</span>
+                <span>80%</span>
+            </div>
+
+            <!-- Submits the selected value -->
+            <button class="btn btn-primary btn-full">
+                Update Simulation →
+            </button>
+
+        </form>
+
+        <!-- Note explaining that the result is an estimate -->
+        <div class="sim-note">
+            This is a mathematical scenario, not a guaranteed bill
+            reduction. Actual charges may vary by tariff, taxes
+            and billing rules.
+        </div>
+
+    </section>
+
+
+    <!-- Section 2: Simulation results -->
+    <section class="panel result-panel">
+
+        <div class="panel-head">
+            <div>
+                <h2>Your Scenario Results</h2>
+                <p>Estimated monthly comparison</p>
+            </div>
+
+            <span class="tag">SIMULATED</span>
+        </div>
+
+
+        <!-- Shows energy and bill before and after reduction -->
+        <div class="result-pair">
+
+            <!-- Original energy consumption -->
+            <div>
+                <small>BASELINE ENERGY</small>
+
+                <b>
+                    {{ '%.1f'|format(before) }}
+                    <small>kWh</small>
+                </b>
+
+                <span>
+                    ₨ {{ '{:,.0f}'.format(old_bill.total) }}
+                </span>
+            </div>
+
+
+            <!-- Energy consumption after reduction -->
+            <div>
+                <small>AFTER REDUCTION</small>
+
+                <b>
+                    {{ '%.1f'|format(after) }}
+                    <small>kWh</small>
+                </b>
+
+                <span>
+                    ₨ {{ '{:,.0f}'.format(new_bill.total) }}
+                </span>
+            </div>
+
+        </div>
+
+
+        <!-- Displays the estimated savings -->
+        <div class="saving-banner">
+
+            <span>ESTIMATED BILL DIFFERENCE</span>
+
+            <b>
+                ₨ {{ '{:,.2f}'.format(saving) }}
+            </b>
+
+            <small>
+                {{ '%.1f'|format(before-after) }}
+                kWh less energy per month
+            </small>
+
+        </div>
+
+
+        <!-- Chart showing comparison between old and new usage -->
+        <div class="chart-box sim-chart">
+            <canvas id="simChart"></canvas>
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- Section 3: Appliance-wise energy savings -->
+<section class="panel section-gap">
+
+    <div class="panel-head">
+        <div>
+            <h2>Appliance-Level Impact</h2>
+            <p>How each appliance changes under this scenario.</p>
+        </div>
+    </div>
+
+
+    <!-- Check whether appliance results are available -->
+    {% if results %}
+
+        <div class="table-wrap">
+
+            <table>
+
+                <!-- Table headings -->
+                <thead>
+                    <tr>
+                        <th>Appliance</th>
+                        <th>Before (kWh)</th>
+                        <th>After (kWh)</th>
+                        <th>Energy Saved</th>
+                    </tr>
+                </thead>
+
+
+                <!-- Display each appliance result -->
+                <tbody>
+
+                    {% for r in results %}
+
+                        <tr>
+
+                            <td>
+                                <b>{{ r.name }}</b>
+                            </td>
+
+                            <td>{{ r.before }}</td>
+
+                            <td>{{ r.after }}</td>
+
+                            <td class="positive">
+                                {{ r.saved }} kWh
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+    <!-- If there are no appliances, show this message -->
+    {% else %}
+
+        <div class="empty-state">
+
+            <h3>Add Appliances First</h3>
+
+            <p>
+                The simulator uses your appliance profile
+                to create savings scenarios.
+            </p>
+
+            <a class="btn btn-primary"
+               href="{{ url_for('appliances') }}">
+                Add Appliances
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}
+
+
+<!-- JavaScript code for interactive features -->
+{% block scripts %}
+
+<script>
+
+    // Get the slider and percentage label from the HTML page
+    const reductionSlider = document.getElementById('reduction');
+    const reductionLabel = document.getElementById('reductionLabel');
+
+
+    // Update the percentage whenever the slider moves
+    reductionSlider.addEventListener('input', function(event) {
+
+        reductionLabel.textContent = event.target.value + '%';
+
+    });
+
+
+    // Create a bar chart to compare energy before and after reduction
+    VVCharts.bar(
+        'simChart',
+        ['Before', 'After'],
+        [{{ before }}, {{ after }}]
+    );
+
+</script>
+
+{% endblock %}
