@@ -1,412 +1,269 @@
 
-{% extends "index.html" %}
+{% extends "base.html" %}
 
-{% block title %}Meter Readings | VoltVision{% endblock %}
+{% block title %}
+    Meter Readings | VoltVision
+{% endblock %}
 
-{% block crumb %}Meter Readings{% endblock %}
+{% block crumb %}
+    Meter Readings
+{% endblock %}
+
 
 {% block content %}
 
-<div class="meter-page">
+<!-- PAGE HEADING -->
+<div class="page-heading">
 
-    <!-- PAGE INTRODUCTION -->
-    <div class="page-heading meter-heading">
-        <div>
-            <div class="eyebrow">ENERGY TRACKING CENTER</div>
-            <h1>Meter Readings</h1>
-            <p>Track your household electricity consumption month by month.</p>
-        </div>
+    <div>
+        <div class="eyebrow">ACTUAL HOUSEHOLD USAGE</div>
 
-        <div class="meter-heading-badge">
-            <span class="meter-heading-icon">ϟ</span>
+        <h1>Meter Readings</h1>
+
+        <p>
+            Enter the previous and current meter values
+            to calculate monthly units.
+        </p>
+    </div>
+
+</div>
+
+
+<!-- MAIN CONTENT GRID -->
+<div class="content-grid reading-layout">
+
+
+    <!-- RECORD A READING -->
+    <section class="panel">
+
+        <div class="panel-head">
+
             <div>
-                <b>Usage Tracker</b>
-                <small>Monthly consumption</small>
-            </div>
-        </div>
-    </div>
+                <h2>Record a Reading</h2>
 
-
-    <!-- INFORMATION STRIP -->
-    <div class="reading-info-strip">
-        <span class="reading-info-icon">ⓘ</span>
-        <div>
-            <b>How does it work?</b>
-            <p>Enter the previous and current values shown on your electricity meter. VoltVision will calculate the units consumed.</p>
-        </div>
-    </div>
-
-
-    <!-- MAIN CONTENT -->
-    <div class="content-grid reading-layout meter-content-grid">
-
-        <!-- LEFT: RECORD A READING -->
-        <section class="panel meter-form-panel">
-
-            <div class="panel-head meter-panel-heading">
-                <div>
-                    <span class="meter-section-label">NEW RECORD</span>
-                    <h2>Record a Reading</h2>
-                    <p>Enter your monthly meter information below.</p>
-                </div>
-
-                <div class="meter-panel-icon">⌁</div>
+                <p>
+                    Use the values printed on your electricity meter.
+                </p>
             </div>
 
+        </div>
 
-            <form method="post" class="form-stack meter-form" id="meterForm">
 
-                <!-- BILLING MONTH -->
-                <label for="month">
-                    <span class="meter-label-title">Billing Month <span>*</span></span>
+        <!-- METER READING FORM -->
+        <form method="post" class="form-stack">
+
+            <!-- BILLING MONTH -->
+            <label>
+                Billing Month
+
+                <input
+                    type="month"
+                    name="month"
+                    value="{{ '' }}"
+                    required
+                >
+            </label>
+
+
+            <!-- PREVIOUS AND CURRENT READINGS -->
+            <div class="form-grid">
+
+                <label>
+                    Previous Meter Reading
+
                     <input
-                        type="month"
-                        name="month"
-                        id="month"
+                        type="number"
+                        name="previous"
+                        id="previous"
+                        min="0"
+                        step="any"
                         required
+                        placeholder="e.g. 12540"
                     >
-                    <small class="field-hint">Select the month for this reading.</small>
                 </label>
 
 
-                <!-- METER VALUES -->
-                <div class="meter-input-section">
+                <label>
+                    Current Meter Reading
 
-                    <div class="meter-input-heading">
-                        <span>Meter Information</span>
-                        <small>Values in kWh</small>
-                    </div>
+                    <input
+                        type="number"
+                        name="current"
+                        id="current"
+                        min="0"
+                        step="any"
+                        required
+                        placeholder="e.g. 12820"
+                    >
+                </label>
 
-                    <div class="form-grid meter-fields">
-
-                        <label for="previous">
-                            <span class="meter-label-title">Previous Reading <span>*</span></span>
-
-                            <div class="meter-input-wrap">
-                                <input
-                                    type="number"
-                                    name="previous"
-                                    id="previous"
-                                    min="0"
-                                    step="any"
-                                    required
-                                    placeholder="e.g. 12540"
-                                    inputmode="decimal"
-                                >
-                                <span class="input-unit">kWh</span>
-                            </div>
-
-                            <small class="field-hint">Your last recorded meter value.</small>
-                        </label>
+            </div>
 
 
-                        <label for="current">
-                            <span class="meter-label-title">Current Reading <span>*</span></span>
+            <!-- AUTOMATIC UNIT CALCULATION -->
+            <div class="estimate-preview">
 
-                            <div class="meter-input-wrap">
-                                <input
-                                    type="number"
-                                    name="current"
-                                    id="current"
-                                    min="0"
-                                    step="any"
-                                    required
-                                    placeholder="e.g. 12820"
-                                    inputmode="decimal"
-                                >
-                                <span class="input-unit">kWh</span>
-                            </div>
+                <span>Calculated Units</span>
 
-                            <small class="field-hint">The latest value on your meter.</small>
-                        </label>
+                <b id="unitsPreview">— kWh</b>
 
-                    </div>
+                <small>
+                    Current reading minus previous reading
+                </small>
 
-                    <div class="reading-error" id="readingError" role="alert" aria-live="polite"></div>
-
-                </div>
+            </div>
 
 
-                <!-- LIVE CALCULATION -->
-                <div class="meter-calculation-card">
+            <!-- SAVE BUTTON -->
+            <button class="btn btn-primary">
+                Save Meter Reading →
+            </button>
 
-                    <div class="calculation-top">
-                        <div>
-                            <span class="calculation-eyebrow">LIVE CALCULATION</span>
-                            <h3>Your Energy Consumption</h3>
-                        </div>
+        </form>
 
-                        <span class="calculation-symbol">ϟ</span>
-                    </div>
-
-                    <div class="calculation-result">
-                        <b id="unitsPreview">—</b>
-                        <span>kWh</span>
-                    </div>
-
-                    <div class="calculation-divider"></div>
-
-                    <div class="calculation-equation">
-                        <span>Current reading</span>
-                        <b id="currentPreview">—</b>
-                    </div>
-
-                    <div class="calculation-equation">
-                        <span>Previous reading</span>
-                        <b id="previousPreview">—</b>
-                    </div>
-
-                    <div class="calculation-equation calculation-total">
-                        <span>Total units consumed</span>
-                        <b id="totalPreview">— kWh</b>
-                    </div>
-
-                    <p class="calculation-note">
-                        <span>ⓘ</span>
-                        Units are calculated by subtracting the previous reading from the current reading.
-                    </p>
-
-                </div>
+    </section>
 
 
-                <!-- SUBMIT -->
-                <button type="submit" class="btn btn-primary meter-submit-btn">
-                    <span>Save Meter Reading</span>
-                    <span class="submit-arrow">→</span>
-                </button>
 
-                <p class="meter-form-footnote">
-                    Please check your meter values before saving.
+    <!-- RECENT READINGS -->
+    <section class="panel">
+
+        <div class="panel-head">
+
+            <div>
+                <h2>Recent Readings</h2>
+
+                <p>
+                    Your saved monthly meter history.
+                </p>
+            </div>
+
+
+            <a class="text-link" href="{{ url_for('history') }}">
+                Full History →
+            </a>
+
+        </div>
+
+
+        <!-- CHECK IF READINGS EXIST -->
+        {% if readings %}
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Previous</th>
+                            <th>Current</th>
+                            <th>Units</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for r in readings[:8] %}
+
+                            <tr>
+
+                                <td>{{ r.month }}</td>
+
+                                <td>
+                                    {{ r.previous_reading }}
+                                </td>
+
+                                <td>
+                                    {{ r.current_reading }}
+                                </td>
+
+                                <td>
+                                    <b>{{ r.units|round(2) }}</b>
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+        <!-- NO READINGS AVAILABLE -->
+        {% else %}
+
+            <div class="empty-state">
+
+                <span>◷</span>
+
+                <h3>No Readings Saved</h3>
+
+                <p>
+                    Your readings will appear here
+                    after you record them.
                 </p>
 
-            </form>
-
-        </section>
-
-
-        <!-- RIGHT: RECENT READINGS -->
-        <section class="panel meter-history-panel">
-
-            <div class="panel-head meter-panel-heading">
-                <div>
-                    <span class="meter-section-label">YOUR RECORDS</span>
-                    <h2>Recent Readings</h2>
-                    <p>Review your latest monthly consumption records.</p>
-                </div>
-
-                <div class="meter-panel-icon history-icon">◷</div>
             </div>
 
+        {% endif %}
 
-            <!-- HISTORY SUMMARY -->
-            <div class="history-summary">
-                <div>
-                    <span class="history-summary-icon">▤</span>
-                    <div>
-                        <small>Saved records</small>
-                        <b>{{ readings|length }}</b>
-                    </div>
-                </div>
-
-                <span class="history-summary-caption">Monthly history</span>
-            </div>
-
-
-            <!-- READINGS TABLE -->
-            {% if readings %}
-
-                <div class="table-wrap meter-table-wrap">
-
-                    <table class="meter-table">
-                        <thead>
-                            <tr>
-                                <th>Billing Month</th>
-                                <th>Previous</th>
-                                <th>Current</th>
-                                <th>Units Used</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            {% for r in readings[:8] %}
-                                <tr>
-                                    <td>
-                                        <div class="month-cell">
-                                            <span class="month-cell-icon">▦</span>
-                                            <b>{{ r.month }}</b>
-                                        </div>
-                                    </td>
-
-                                    <td>{{ r.previous_reading }}</td>
-
-                                    <td>{{ r.current_reading }}</td>
-
-                                    <td>
-                                        <span class="units-badge">
-                                            {{ r.units|round(2) }} kWh
-                                        </span>
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-
-                </div>
-
-                <div class="history-footer">
-                    <span>Showing up to 8 recent records</span>
-                    <a class="text-link" href="{{ url_for('history') }}">
-                        View Full History →
-                    </a>
-                </div>
-
-            {% else %}
-
-                <div class="meter-empty-state">
-                    <div class="empty-meter-icon">◷</div>
-                    <h3>No Readings Yet</h3>
-                    <p>Your saved electricity readings will appear here once you record your first entry.</p>
-                    <span class="empty-state-hint">Start by adding your first meter reading.</span>
-                </div>
-
-            {% endif %}
-
-        </section>
-
-    </div>
-
-
-    <!-- HELPFUL TIP -->
-    <div class="meter-tip">
-        <span class="meter-tip-icon">✦</span>
-        <div>
-            <b>Helpful Tip</b>
-            <p>Record your meter reading at the same time each month to keep your household energy history consistent.</p>
-        </div>
-    </div>
+    </section>
 
 </div>
 
 {% endblock %}
 
 
+
+<!-- JAVASCRIPT -->
 {% block scripts %}
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
 
-    // Get form elements
-    const meterForm = document.getElementById("meterForm");
-    const monthInput = document.getElementById("month");
-    const previousInput = document.getElementById("previous");
-    const currentInput = document.getElementById("current");
-
+    // Get input fields and preview element
+    const previousReading = document.getElementById("previous");
+    const currentReading = document.getElementById("current");
     const unitsPreview = document.getElementById("unitsPreview");
-    const currentPreview = document.getElementById("currentPreview");
-    const previousPreview = document.getElementById("previousPreview");
-    const totalPreview = document.getElementById("totalPreview");
-    const readingError = document.getElementById("readingError");
 
 
-    // Set the current month as the default billing month
-    if (monthInput && !monthInput.value) {
-        const today = new Date();
-        const currentMonth =
-            today.getFullYear() + "-" +
-            String(today.getMonth() + 1).padStart(2, "0");
+    // Calculate electricity units
+    function preview() {
 
-        monthInput.value = currentMonth;
-    }
+        const units =
+            Number(currentReading.value) -
+            Number(previousReading.value);
 
 
-    // Format a number for display
-    function formatReading(value) {
-        return Number(value).toLocaleString(undefined, {
-            maximumFractionDigits: 2
-        });
-    }
-
-
-    // Update the live calculation
-    function updateCalculation() {
-
-        const previousValue = previousInput.value;
-        const currentValue = currentInput.value;
-
-        const previous = Number(previousValue);
-        const current = Number(currentValue);
-
-        // Update individual reading previews
-        currentPreview.textContent =
-            currentValue !== "" ? formatReading(current) + " kWh" : "—";
-
-        previousPreview.textContent =
-            previousValue !== "" ? formatReading(previous) + " kWh" : "—";
-
-
-        // Check whether both values are entered
-        if (previousValue === "" || currentValue === "") {
-            unitsPreview.textContent = "—";
-            totalPreview.textContent = "— kWh";
-            readingError.textContent = "";
-            currentInput.setCustomValidity("");
-            return;
-        }
-
-
-        // Current reading cannot be lower than previous reading
-        if (current < previous) {
-            unitsPreview.textContent = "—";
-            totalPreview.textContent = "Invalid reading";
-            readingError.textContent =
-                "Current reading must be greater than or equal to the previous reading.";
-
-            currentInput.setCustomValidity(
-                "Current reading cannot be lower than previous reading."
-            );
-
-            return;
-        }
-
-
-        // Calculate consumed electricity units
-        const units = current - previous;
-
-        unitsPreview.textContent = formatReading(units);
-        totalPreview.textContent = formatReading(units) + " kWh";
-
-        readingError.textContent = "";
-        currentInput.setCustomValidity("");
-    }
-
-
-    // Recalculate whenever a meter value changes
-    previousInput.addEventListener("input", updateCalculation);
-    currentInput.addEventListener("input", updateCalculation);
-
-
-    // Validate before submitting the form
-    meterForm.addEventListener("submit", function (event) {
-
-        updateCalculation();
-
+        // Display calculated units
         if (
-            previousInput.value === "" ||
-            currentInput.value === "" ||
-            Number(currentInput.value) < Number(previousInput.value)
+            previousReading.value !== "" &&
+            currentReading.value !== "" &&
+            units >= 0
         ) {
-            event.preventDefault();
 
-            if (Number(currentInput.value) < Number(previousInput.value)) {
-                currentInput.reportValidity();
-            }
+            unitsPreview.textContent = units.toFixed(2) + " kWh";
 
-            return;
+        } else {
+
+            unitsPreview.textContent = "— kWh";
+
         }
+
+    }
+
+
+    // Update calculation when values change
+    [previousReading, currentReading].forEach(function (input) {
+
+        input.addEventListener("input", preview);
 
     });
 
-});
 </script>
 
 {% endblock %}

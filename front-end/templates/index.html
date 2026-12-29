@@ -1,203 +1,362 @@
 
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>{% block title %}VoltVision{% endblock %}</title>
+    <title>VoltVision | Smart Energy Management</title>
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap"
-        rel="stylesheet"
-    >
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-    <!-- CSS Files -->
+    <!-- Landing Page CSS -->
     <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
-
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/sidebar.css') }}">
-
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js"></script>
-
+          href="{{ url_for('static', filename='css/landpage.css') }}">
 </head>
 
 <body>
 
-{% if current_user %}
+    <!-- ================= NAVBAR ================= -->
+    <header class="navbar">
 
-<div class="app-shell">
+        <div class="nav-container">
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
+            <!-- Logo -->
+            <a href="{{ url_for('home') }}" class="brand">
+                <span class="brand-icon">ϟ</span>
 
-        <!-- Brand -->
-        <a class="brand" href="{{ url_for('dashboard') }}">
-            <span class="brand-mark">ϟ</span>
-            Volt<span>Vision</span>
-        </a>
-
-        <!-- Navigation Heading -->
-        <div class="side-caption">WORKSPACE</div>
-
-        <!-- Navigation Links -->
-        <nav>
-
-            <a href="{{ url_for('dashboard') }}"
-               class="{% if request.endpoint == 'dashboard' %}active{% endif %}">
-                <span>▦</span>
-                Dashboard
+                <span class="brand-name">
+                    Volt<span>Vision</span>
+                </span>
             </a>
 
-            <a href="{{ url_for('appliances') }}"
-               class="{% if request.endpoint == 'appliances' %}active{% endif %}">
-                <span>⌁</span>
-                Appliances
-            </a>
-
-            <a href="{{ url_for('readings') }}"
-               class="{% if request.endpoint == 'readings' %}active{% endif %}">
-                <span>◷</span>
-                Meter Readings
-            </a>
-
-            <a href="{{ url_for('calculator') }}"
-               class="{% if request.endpoint == 'calculator' %}active{% endif %}">
-                <span>⌗</span>
-                Energy Calculator
-            </a>
-
-            <a href="{{ url_for('analytics') }}"
-               class="{% if request.endpoint == 'analytics' %}active{% endif %}">
-                <span>◷</span>
-                Analytics
-            </a>
-
-            <a href="{{ url_for('monitoring') }}"
-               class="{% if request.endpoint == 'monitoring' %}active{% endif %}">
-                <span>◉</span>
-                Live Monitoring
-            </a>
-
-            <a href="{{ url_for('history') }}"
-               class="{% if request.endpoint == 'history' %}active{% endif %}">
-                <span>▤</span>
-                Consumption History
-            </a>
-
-            <a href="{{ url_for('simulator') }}"
-               class="{% if request.endpoint == 'simulator' %}active{% endif %}">
-                <span>✳</span>
-                Savings Simulator
-            </a>
-
-            <!-- Admin Navigation -->
-            {% if current_role == 'admin' %}
-
-                <div class="side-caption">MANAGEMENT</div>
-
-                <a href="{{ url_for('admin') }}"
-                   class="{% if request.endpoint == 'admin' %}active{% endif %}">
-                    <span>⚙</span>
-                    Tariff Administration
-                </a>
-
-            {% endif %}
-
-        </nav>
-
-        <!-- User Profile -->
-        <div class="sidebar-bottom">
-
-            <div class="avatar">
-                {{ current_user[:1]|upper }}
-            </div>
-
-            <div class="user-meta">
-                <b>{{ current_user }}</b>
-                <small>{{ current_role|capitalize }} account</small>
-            </div>
-
-            <a class="logout"
-               href="{{ url_for('logout') }}"
-               title="Sign out"
-               aria-label="Sign out">
-                ↗
-            </a>
+            <!-- Navigation Links -->
+            <nav class="nav-links">
+                <a href="#home" class="active">Home</a>
+                <a href="#features">Features</a>
+                <a href="#about">About</a>
+                <a href="#help">Help</a>
+            </nav>
 
         </div>
 
-    </aside>
+    </header>
 
-    <!-- MAIN CONTENT AREA -->
-    <main class="main-area">
 
-        <!-- Page Content -->
-        <section class="page-content">
+    <!-- ================= HERO / HOME SECTION ================= -->
+    <main>
 
-{% else %}
+        <section class="hero" id="home">
 
-    <!-- PUBLIC PAGES -->
-    <main class="public-shell">
+            <div class="hero-overlay"></div>
 
-{% endif %}
+            <div class="hero-content">
 
-        <!-- Flash Messages -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
+                <div class="hero-tag">
+                    <span class="status-dot"></span>
+                    SMART ENERGY MANAGEMENT SYSTEM
+                </div>
 
-            {% if messages %}
+                <h1>
+                    Take Control of
+                    <span>Your Energy.</span>
+                </h1>
 
-                <div class="flash-stack">
+                <p class="hero-description">
+                    Monitor electricity consumption, understand your
+                    energy usage and make smarter decisions to reduce
+                    your electricity bills with VoltVision.
+                </p>
 
-                    {% for category, message in messages %}
+                <div class="hero-buttons">
 
-                        <div class="flash {{ category }}">
+                    <a href="{{ url_for('login') }}" class="btn btn-primary">
+                        Login
+                        <span class="arrow">→</span>
+                    </a>
 
-                            {{ message }}
-
-                            <button
-                                onclick="this.parentElement.remove()"
-                                aria-label="Dismiss">
-                                ×
-                            </button>
-
-                        </div>
-
-                    {% endfor %}
+                    <a href="{{ url_for('register') }}" class="btn btn-outline">
+                        Get Started
+                        <span class="arrow">→</span>
+                    </a>
 
                 </div>
 
-            {% endif %}
+                <div class="hero-note">
+                    <span class="note-line"></span>
+                    Smarter energy. Better savings. A greener future.
+                </div>
 
-        {% endwith %}
+            </div>
 
-        <!-- Child Page Content -->
-        {% block content %}{% endblock %}
+            <!-- Small information card -->
+            <div class="hero-info-card">
 
-{% if current_user %}
+                <div class="info-card-top">
+                    <div class="info-icon">ϟ</div>
+
+                    <div>
+                        <p class="info-label">SMART ENERGY</p>
+                        <h3>Energy Insights</h3>
+                    </div>
+                </div>
+
+                <div class="info-card-bottom">
+                    <span>Monitor your consumption</span>
+                    <span class="info-arrow">↗</span>
+                </div>
+
+            </div>
+
+            <div class="hero-bottom-line"></div>
+
+        </section>
+
+
+        <!-- ================= FEATURES SECTION ================= -->
+        <section class="features-section" id="features">
+
+            <div class="section-container">
+
+                <div class="section-heading">
+
+                    <span class="section-tag">WHAT VOLTVISION OFFERS</span>
+
+                    <h2>
+                        Everything You Need to
+                        <span>Manage Energy</span>
+                    </h2>
+
+                    <p>
+                        A smarter way to understand, monitor and optimize
+                        your electricity consumption.
+                    </p>
+
+                </div>
+
+
+                <div class="features-grid">
+
+                    <!-- Feature 1 -->
+                    <div class="feature-card">
+
+                        <div class="feature-icon cyan-icon">⌁</div>
+
+                        <h3>Track Your Usage</h3>
+
+                        <p>
+                            Record and monitor your electricity consumption
+                            to understand how much energy your appliances use.
+                        </p>
+
+                        <a href="#help" class="feature-link">
+                            Learn more <span>→</span>
+                        </a>
+
+                    </div>
+
+
+                    <!-- Feature 2 -->
+                    <div class="feature-card">
+
+                        <div class="feature-icon blue-icon">₨</div>
+
+                        <h3>Estimate Your Bills</h3>
+
+                        <p>
+                            Calculate estimated electricity costs using
+                            your consumption and applicable tariff information.
+                        </p>
+
+                        <a href="#help" class="feature-link">
+                            Learn more <span>→</span>
+                        </a>
+
+                    </div>
+
+
+                    <!-- Feature 3 -->
+                    <div class="feature-card">
+
+                        <div class="feature-icon purple-icon">↗</div>
+
+                        <h3>Analyze Consumption</h3>
+
+                        <p>
+                            Explore your energy usage patterns through
+                            visual reports, charts and consumption history.
+                        </p>
+
+                        <a href="#help" class="feature-link">
+                            Learn more <span>→</span>
+                        </a>
+
+                    </div>
+
+
+                    <!-- Feature 4 -->
+                    <div class="feature-card">
+
+                        <div class="feature-icon green-icon">✦</div>
+
+                        <h3>Save Energy</h3>
+
+                        <p>
+                            Discover energy-saving opportunities and
+                            explore ways to reduce unnecessary consumption.
+                        </p>
+
+                        <a href="#help" class="feature-link">
+                            Learn more <span>→</span>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= ABOUT SECTION ================= -->
+        <section class="about-section" id="about">
+
+            <div class="about-container">
+
+                <div class="about-content">
+
+                    <span class="section-tag">ABOUT VOLTVISION</span>
+
+                    <h2>
+                        Making Energy
+                        <span>Visible and Smarter.</span>
+                    </h2>
+
+                    <p>
+                        VoltVision is a smart energy management platform
+                        designed to help users understand their electricity
+                        consumption and manage energy more efficiently.
+                    </p>
+
+                    <p>
+                        From appliance usage tracking to electricity bill
+                        estimation and consumption analysis, VoltVision
+                        brings useful energy insights together in one place.
+                    </p>
+
+                    <a href="{{ url_for('register') }}" class="about-link">
+                        Start Managing Your Energy <span>→</span>
+                    </a>
+
+                </div>
+
+
+                <div class="about-visual">
+
+                    <div class="about-glow"></div>
+
+                    <div class="energy-orbit orbit-one"></div>
+                    <div class="energy-orbit orbit-two"></div>
+
+                    <div class="about-center-icon">
+                        <span>ϟ</span>
+                    </div>
+
+                    <div class="orbit-label label-one">
+                        <span class="mini-dot cyan-dot"></span>
+                        Smart Monitoring
+                    </div>
+
+                    <div class="orbit-label label-two">
+                        <span class="mini-dot blue-dot"></span>
+                        Energy Insights
+                    </div>
+
+                    <div class="orbit-label label-three">
+                        <span class="mini-dot purple-dot"></span>
+                        Better Efficiency
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= HELP / CTA SECTION ================= -->
+        <section class="help-section" id="help">
+
+            <div class="help-container">
+
+                <span class="section-tag">GET STARTED WITH VOLTVISION</span>
+
+                <h2>
+                    Ready to Make Your
+                    <span>Energy Smarter?</span>
+                </h2>
+
+                <p>
+                    Take the first step towards understanding your
+                    electricity consumption and making better energy decisions.
+                </p>
+
+                <div class="help-buttons">
+
+                    <a href="{{ url_for('register') }}" class="btn btn-primary">
+                        Create Your Account
+                        <span class="arrow">→</span>
+                    </a>
+
+                    <a href="{{ url_for('login') }}" class="btn btn-outline">
+                        Already a Member? Login
+                    </a>
+
+                </div>
+
+            </div>
 
         </section>
 
     </main>
 
-</div>
 
-{% else %}
+    <!-- ================= FOOTER ================= -->
+    <footer class="footer">
 
-    </main>
+        <div class="footer-container">
 
-{% endif %}
+            <a href="{{ url_for('home') }}" class="brand footer-brand">
+                <span class="brand-icon">ϟ</span>
 
-    <!-- JavaScript -->
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+                <span class="brand-name">
+                    Volt<span>Vision</span>
+                </span>
+            </a>
 
-    {% block scripts %}{% endblock %}
+            <p>
+                Smart energy management for a smarter tomorrow.
+            </p>
+
+            <div class="footer-links">
+                <a href="#home">Home</a>
+                <a href="#features">Features</a>
+                <a href="#about">About</a>
+                <a href="#help">Help</a>
+            </div>
+
+        </div>
+
+        <div class="copyright">
+            © 2026 VoltVision. All rights reserved.
+        </div>
+
+    </footer>
 
 </body>
 </html>
