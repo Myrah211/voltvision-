@@ -1,0 +1,548 @@
+
+{% extends "base.html" %}
+
+{% block title %}Appliances | VoltVision{% endblock %}
+{% block crumb %}Appliances{% endblock %}
+
+{% block content %}
+
+{% set ns = namespace(total_kwh=0, highest_watts=0) %}
+{% for a, k in totals %}
+    {% set ns.total_kwh = ns.total_kwh + k %}
+    {% if a.watts > ns.highest_watts %}
+        {% set ns.highest_watts = a.watts %}
+    {% endif %}
+{% endfor %}
+
+<div class="appliance-page">
+
+    <!-- PAGE HEADER -->
+    <div class="appliance-hero">
+        <div>
+            <div class="eyebrow">HOUSEHOLD ENERGY MANAGEMENT</div>
+            <h1>Appliance Center</h1>
+            <p>Manage your appliances and understand where your electricity is going.</p>
+        </div>
+
+        <div class="appliance-hero-icon">⚡</div>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="appliance-stats">
+
+        <div class="appliance-stat-card">
+            <div class="appliance-stat-top">
+                <span>Total appliances</span>
+                <span class="appliance-stat-icon">⌂</span>
+            </div>
+            <h2>{{ appliances|length }}</h2>
+            <small>Registered appliances</small>
+        </div>
+
+        <div class="appliance-stat-card featured-stat">
+            <div class="appliance-stat-top">
+                <span>Monthly consumption</span>
+                <span class="appliance-stat-icon">ϟ</span>
+            </div>
+            <h2>{{ '%.2f'|format(ns.total_kwh) }} <small>kWh</small></h2>
+            <small>Estimated energy usage</small>
+        </div>
+
+        <div class="appliance-stat-card">
+            <div class="appliance-stat-top">
+                <span>Highest power rating</span>
+                <span class="appliance-stat-icon">◈</span>
+            </div>
+            <h2>{{ ns.highest_watts|round|int }} <small>W</small></h2>
+            <small>Among your appliances</small>
+        </div>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="appliance-main-grid">
+
+        <!-- ADD APPLIANCE FORM -->
+        <section class="panel appliance-form-panel">
+
+            <div class="appliance-section-heading">
+                <div>
+                    <span class="appliance-section-icon">＋</span>
+                    <div>
+                        <h2>Add new appliance</h2>
+                        <p>Enter appliance details to calculate its energy usage.</p>
+                    </div>
+                </div>
+                <span class="tag">NEW ENTRY</span>
+            </div>
+
+            <form method="post" class="form-grid appliance-form" id="applianceForm">
+
+                <label class="wide">
+                    Appliance name
+                    <input
+                        type="text"
+                        name="name"
+                        id="applianceName"
+                        required
+                        maxlength="80"
+                        placeholder="e.g. Inverter air conditioner">
+                </label>
+
+                <label>
+                    Power rating
+                    <div class="input-with-unit">
+                        <input
+                            type="number"
+                            name="watts"
+                            id="watts"
+                            min="1"
+                            step="any"
+                            required
+                            placeholder="1500">
+                        <span>W</span>
+                    </div>
+                </label>
+
+                <label>
+                    Quantity
+                    <input
+                        type="number"
+                        name="quantity"
+                        id="quantity"
+                        min="1"
+                        max="100"
+                        value="1"
+                        required>
+                </label>
+
+                <label class="wide">
+                    Daily usage time
+
+                    <div class="usage-control">
+                        <div class="usage-value">
+                            <span>Hours per day</span>
+                            <b id="hoursValue">4 hours</b>
+                        </div>
+
+                        <input
+                            type="range"
+                            id="hoursRange"
+                            min="0"
+                            max="24"
+                            step=".5"
+                            value="4"
+                            aria-label="Hours used per day">
+                    </div>
+
+                    <input
+                        type="number"
+                        name="hours"
+                        id="hoursInput"
+                        min="0"
+                        max="24"
+                        step=".5"
+                        value="4"
+                        required>
+                </label>
+
+                <!-- LIVE ESTIMATE -->
+                <div class="wide live-estimate-card">
+                    <div class="live-estimate-heading">
+                        <div>
+                            <small>YOUR ESTIMATED MONTHLY USAGE</small>
+                            <h3 id="liveEstimate">0.00 kWh</h3>
+                        </div>
+                        <span class="estimate-icon">ϟ</span>
+                    </div>
+
+                    <div class="estimate-progress">
+                        <div id="estimateProgress"></div>
+                    </div>
+
+                    <p>Power × quantity × daily hours × 30 ÷ 1000</p>
+                </div>
+
+                <button type="submit" class="btn btn-primary wide appliance-save-btn">
+                    Save appliance <span>→</span>
+                </button>
+
+            </form>
+
+            <!-- QUICK APPLIANCE LIBRARY -->
+            <div class="appliance-library">
+
+                <div class="library-heading">
+                    <div>
+                        <h3>Quick appliance library</h3>
+                        <p>Select an appliance to fill in its typical wattage.</p>
+                    </div>
+                    <span>QUICK ADD</span>
+                </div>
+
+                <div class="library-search">
+                    <span>⌕</span>
+                    <input
+                        type="text"
+                        id="librarySearch"
+                        placeholder="Find an appliance...">
+                </div>
+
+                <div class="library-chips" id="libraryChips">
+
+                    {% for name, watts in library %}
+                    <button
+                        type="button"
+                        class="appliance-chip"
+                        data-name="{{ name }}"
+                        data-watts="{{ watts }}">
+
+                        <span class="chip-symbol">⚡</span>
+                        <span>
+                            <b>{{ name }}</b>
+                            <small>{{ watts }} W</small>
+                        </span>
+
+                    </button>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- APPLIANCE LIST -->
+        <section class="panel appliance-list-panel">
+
+            <div class="appliance-section-heading list-heading">
+                <div>
+                    <span class="appliance-section-icon">▤</span>
+                    <div>
+                        <h2>Your appliances</h2>
+                        <p>View and manage your household inventory.</p>
+                    </div>
+                </div>
+
+                <span class="tag">{{ appliances|length }} ITEMS</span>
+            </div>
+
+            <!-- SEARCH -->
+            <div class="appliance-list-toolbar">
+                <div class="appliance-search">
+                    <span>⌕</span>
+                    <input
+                        type="search"
+                        id="applianceSearch"
+                        placeholder="Search your appliances...">
+                </div>
+                <span class="list-count" id="visibleCount">
+                    {{ appliances|length }} appliances
+                </span>
+            </div>
+
+            {% if appliances %}
+
+            <div class="table-wrap appliance-table-wrap">
+
+                <table class="appliance-table">
+
+                    <thead>
+                        <tr>
+                            <th>Appliance</th>
+                            <th>Power</th>
+                            <th>Qty</th>
+                            <th>Hours/day</th>
+                            <th>Monthly kWh</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="applianceTableBody">
+
+                        {% for a, k in totals %}
+                        <tr class="appliance-row">
+
+                            <td>
+                                <div class="appliance-name-cell">
+                                    <span class="table-appliance-icon">⚡</span>
+                                    <b>{{ a.name }}</b>
+                                </div>
+                            </td>
+
+                            <td>{{ a.watts|round|int }} W</td>
+
+                            <td>{{ a.quantity }}</td>
+
+                            <td>{{ a.hours }} hrs</td>
+
+                            <td>
+                                <span class="consumption-badge">
+                                    {{ '%.2f'|format(k) }}
+                                </span>
+                            </td>
+
+                            <td>
+                                <form
+                                    method="post"
+                                    action="{{ url_for('delete_appliance', item_id=a.id) }}"
+                                    onsubmit="return confirm('Are you sure you want to remove this appliance?')">
+
+                                    <button
+                                        type="submit"
+                                        class="delete-appliance-btn"
+                                        title="Delete appliance"
+                                        aria-label="Delete {{ a.name }}">
+                                        ×
+                                    </button>
+
+                                </form>
+                            </td>
+
+                        </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <div class="no-search-results" id="noSearchResults">
+                    <span>⌕</span>
+                    <b>No matching appliances found</b>
+                    <small>Try searching with a different name.</small>
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="appliance-empty-state">
+                <div class="empty-appliance-visual">⚡</div>
+                <h3>Your appliance list is empty</h3>
+                <p>Start building your household energy profile by adding your first appliance.</p>
+                <span>ADD YOUR FIRST APPLIANCE ↑</span>
+            </div>
+
+            {% endif %}
+
+            <div class="appliance-list-footer">
+                <span>ENERGY PROFILE</span>
+                <span>Based on 30-day estimates</span>
+            </div>
+
+<!-- QUICK APPLIANCE LIBRARY -->
+<div class="quick-library">
+
+    <div class="library-heading">
+        <div>
+            <h3>Quick appliance library</h3>
+            <p>Choose a common appliance to prefill its typical wattage.</p>
+        </div>
+        <span>QUICK ADD</span>
+    </div>
+
+    <div class="appliance-options">
+
+        <button type="button" class="quick-option" data-name="Air conditioner 1.5 ton" data-watts="1500">
+            Air conditioner 1.5 ton <span>1500W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Inverter AC 1.5 ton" data-watts="1100">
+            Inverter AC 1.5 ton <span>1100W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Refrigerator" data-watts="150">
+            Refrigerator <span>150W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Ceiling fan" data-watts="80">
+            Ceiling fan <span>80W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="LED light" data-watts="12">
+            LED light <span>12W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Television" data-watts="100">
+            Television <span>100W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Water pump" data-watts="750">
+            Water pump <span>750W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Iron" data-watts="1000">
+            Iron <span>1000W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Washing machine" data-watts="500">
+            Washing machine <span>500W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Water heater" data-watts="1500">
+            Water heater <span>1500W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Microwave oven" data-watts="1200">
+            Microwave oven <span>1200W</span>
+        </button>
+
+        <button type="button" class="quick-option" data-name="Laptop" data-watts="65">
+            Laptop <span>65W</span>
+        </button>
+
+    </div>
+</div>
+
+
+        </section>
+
+    </div>
+
+   
+
+    <!-- INFORMATION FOOTER -->
+    <div class="appliance-info">
+        <span>ⓘ</span>
+        <div>
+            <b>About these estimates</b>
+            <p>
+                Consumption is estimated using rated power and daily usage.
+                Actual electricity consumption may vary depending on appliance
+                efficiency, operating conditions and usage patterns.
+            </p>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const watts = document.getElementById("watts");
+    const quantity = document.getElementById("quantity");
+    const hours = document.getElementById("hoursInput");
+    const range = document.getElementById("hoursRange");
+
+    const estimate = document.getElementById("liveEstimate");
+    const hoursValue = document.getElementById("hoursValue");
+    const progress = document.getElementById("estimateProgress");
+
+    // LIVE ENERGY CALCULATION
+    function updateEstimate() {
+
+        const w = Number(watts.value) || 0;
+        const q = Number(quantity.value) || 0;
+        const h = Number(hours.value) || 0;
+
+        const monthly = (w * q * h * 30) / 1000;
+
+        estimate.textContent = monthly.toFixed(2) + " kWh";
+        hoursValue.textContent = h + (h === 1 ? " hour" : " hours");
+
+        // Visual indicator only, not a consumption limit.
+        const width = Math.min((monthly / 300) * 100, 100);
+        progress.style.width = width + "%";
+    }
+
+    [watts, quantity, hours].forEach(function (field) {
+        field.addEventListener("input", updateEstimate);
+    });
+
+    range.addEventListener("input", function () {
+        hours.value = range.value;
+        updateEstimate();
+    });
+
+    hours.addEventListener("input", function () {
+        const value = Number(hours.value);
+
+        if (value >= 0 && value <= 24) {
+            range.value = value;
+        }
+
+        updateEstimate();
+    });
+
+    // QUICK APPLIANCE SELECTION
+    document.querySelectorAll(".appliance-chip").forEach(function (button) {
+
+        button.addEventListener("click", function () {
+
+            document.getElementById("applianceName").value =
+                button.dataset.name;
+
+            watts.value = button.dataset.watts;
+
+            document.querySelectorAll(".appliance-chip")
+                .forEach(chip => chip.classList.remove("selected"));
+
+            button.classList.add("selected");
+
+            updateEstimate();
+        });
+
+    });
+
+    // SEARCH QUICK LIBRARY
+    const librarySearch = document.getElementById("librarySearch");
+
+    librarySearch.addEventListener("input", function () {
+
+        const query = this.value.toLowerCase();
+
+      document.querySelectorAll(".quick-option").forEach(function (chip) {
+
+            const name = chip.dataset.name.toLowerCase();
+
+            chip.style.display = name.includes(query) ? "flex" : "none";
+
+        });
+
+    });
+
+    // SEARCH REGISTERED APPLIANCES
+    const applianceSearch = document.getElementById("applianceSearch");
+
+    if (applianceSearch) {
+
+        applianceSearch.addEventListener("input", function () {
+
+            const query = this.value.toLowerCase();
+            const rows = document.querySelectorAll(".appliance-row");
+
+            let visible = 0;
+
+            rows.forEach(function (row) {
+
+                const match = row.textContent.toLowerCase().includes(query);
+
+                row.style.display = match ? "" : "none";
+
+                if (match) visible++;
+
+            });
+
+            document.getElementById("visibleCount").textContent =
+                visible + (visible === 1 ? " appliance" : " appliances");
+
+           const emptyResults = document.getElementById("noSearchResults");
+
+              if (emptyResults) {
+             emptyResults.style.display = visible === 0 ? "flex" : "none";
+}
+
+        });
+
+    }
+
+    updateEstimate();
+
+});
+</script>
+{% endblock %}

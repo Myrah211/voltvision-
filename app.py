@@ -53,9 +53,18 @@ def dashboard():
 # SIDEBAR ROUTES
 # =================================
 
+# =================================
+# APPLIANCES PAGE
+# =================================
+
 @app.route("/appliances")
 def appliances():
-    return "Appliances page"
+    return render_template(
+        "appliances.html",
+        current_user="Demo User",
+        current_role="user",
+        appliances=[]
+    )
 
 
 @app.route("/readings")
