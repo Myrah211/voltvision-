@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Get Started | VoltVision</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/landpage.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <header class="auth-navbar">
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="brand-icon">ϟ</span>
+            <span class="brand-name">Volt<span>Vision</span></span>
+        </a>
+
+        <a href="{{ url_for('home') }}" class="back-link">
+            ← Back to Home
+        </a>
+    </header>
+
+    <main class="auth-container">
+
+        <div class="auth-card">
+
+            <div class="auth-logo">ϟ</div>
+
+            <span class="auth-tag">JOIN VOLTVISION</span>
+
+            <h1>Get <span>Started</span></h1>
+
+            <p class="auth-description">
+                Create your account and start managing your energy smarter.
+            </p>
+<p id="password-message" class="password-message"></p>
+            <form action="#" method="POST"onsubmit="return validatePassword()">
+
+                <div class="auth-form-group">
+                    <label for="fullname">Full Name</label>
+                    <input
+                        type="text"
+                        id="fullname"
+                        name="fullname"
+                        placeholder="Enter your full name"
+                        required
+                    >
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="email">Email Address</label>
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Enter your email"
+                        required
+                    ><div class="strength-container">
+    
+</div>
+                </div>
+
+                <div class="auth-form-group">
+                    <label for="password">Password</label>
+                    <div class="password-wrapper">
+
+                    
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            oninput="checkPasswordStrength()"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword('password', this)"
+                        >
+                            Show
+                        </button>
+                    </div>
+            </div> 
+             
+
+                <div class="auth-form-group">
+                    <label for="confirm-password">Confirm Password</label>
+                    <div class="password-wrapper">
+                        <input
+                            type="password"
+                            id="confirm-password"
+                            name="confirm_password"
+                            placeholder="Confirm your password"
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            onclick="togglePassword('confirm-password', this)"
+                        >
+                            Show
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-btn">
+                    Create Account →
+                </button>
+
+            </form>
+
+            <p class="auth-switch">
+                Already have an account?
+                <a href="{{ url_for('login') }}">Login</a>
+            </p>
+
+        </div>
+
+        <p class="auth-footer">
+            Smart energy. Better savings. A greener future.
+        </p>
+
+    </main>
+
+    <script>
+        function togglePassword(id, button) { 
+            const password = document.getElementById(id);
+
+            if (password.type === "password") {
+                password.type = "text";
+                button.textContent = "Hide";
+            } else {
+                password.type = "password";
+                button.textContent = "Show";
+            }
+        } 
+        
+
+
+function checkPasswordStrength() {
+    const password = document.getElementById("password").value;
+    const fill = document.getElementById("strength-fill");
+    const text = document.getElementById("strength-text");
+
+    let score = 0;
+
+    if (password.length >= 8) score++;
+    if (/[A-Z]/.test(password)) score++;
+    if (/[a-z]/.test(password)) score++;
+    if (/[0-9]/.test(password)) score++;
+    if (/[^A-Za-z0-9]/.test(password)) score++;
+
+    fill.style.width = (score * 20) + "%";
+
+    if (password.length === 0) {
+        text.textContent = "Password strength: Not entered";
+        fill.style.background = "transparent";
+    } else if (score <= 2) {
+        text.textContent = "Password strength: Weak";
+        fill.style.background = "#ff6b7a";
+    } else if (score <= 3) {
+        text.textContent = "Password strength: Medium";
+        fill.style.background = "#f5b942";
+    } else {
+        text.textContent = "Password strength: Strong";
+        fill.style.background = "#45d6a2";
+    }
+}function validatePassword() {
+    const password = document.getElementById("password").value;
+    const confirmPassword = document.getElementById("confirm-password").value;
+    const message = document.getElementById("password-message");
+
+    if (password !== confirmPassword) {
+        message.textContent = "Passwords do not match! Please try again.";
+        message.className = "password-message error";
+        return false;
+    }
+
+    message.textContent = "✓ Passwords matched successfully!";
+    message.className = "password-message success";
+
+    return false;
+}
+
+    </script>
+
+</body>
+</html>

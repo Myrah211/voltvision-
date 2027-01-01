@@ -28,12 +28,11 @@ def home():
 
 @app.route("/login")
 def login():
-    return "Login page will be developed here"
-
+    return render_template("login.html")
 
 @app.route("/register")
 def register():
-    return "Registration page will be developed here"
+    return render_template("register.html")
 
 
 # =================================
